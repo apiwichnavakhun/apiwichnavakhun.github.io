@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apiwich Navakhun - Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- DARK THEME VARIABLES --- */
+        :root {
+            --bg-color: #000000;
+            --text-primary: #FFFFFF;
+            --text-secondary: #9CA3AF;
+            --border-color: #333333;
+            --sidebar-width: 280px;
+            --input-bg: #111111;
+        }
+
+        /* --- RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; 
+        }
+
+        /* --- LAYOUT --- */
+        .page-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            /* ลบ overflow-x ออกเพื่อให้ sticky/fixed ทำงานได้ดีที่สุด */
+        }
+
+        /* --- SIDEBAR (FIXED MODE) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            /* เปลี่ยนเป็น Fixed เพื่อล็อคตำแหน่ง */
+            position: fixed; 
+            top: 0;
+            left: 0;
+            padding: 50px 30px;
+            display: flex;
+            flex-direction: column;
+            background: #000000;
+            border-right: 1px solid #1a1a1a;
+            z-index: 1000; /* Layer บนสุด */
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            margin-bottom: 50px;
+            letter-spacing: -0.05em;
+        }
+
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        
+        .nav-item a {
+            display: block;
+            padding: 14px 20px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item a:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        /* Active State */
+        .nav-item a.active {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid #FFFFFF;
+            font-weight: 700;
+            padding-left: 25px;
+        }
+
+        /* --- MAIN CONTENT (PUSHED RIGHT) --- */
+        .main-content {
+            flex: 1;
+            /* ดันเนื้อหาไปทางขวาเท่าขนาด Sidebar ไม่งั้นโดนบัง */
+            margin-left: var(--sidebar-width); 
+            /* min-width: 0 is the MAGIC FIX for flexbox overflow issues */
+            min-width: 0; 
+            padding: 40px 60px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            /* Full viewport height minus padding */
+            min-height: calc(100vh - 80px);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 60px;
+            margin-bottom: 0;
+            border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 40px;
+        }
+
+        .hero-text h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .hero-skills {
+            border-left: 1px solid #1a1a1a;
+            padding-left: 40px;
+        }
+
+        .hero-skills-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .btn-group { display: flex; gap: 0; }
+        
+        .btn {
+            padding: 18px 40px;
+            border-radius: 0px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #FFFFFF;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #FFFFFF;
+            color: #000000;
+        }
+
+        .btn-primary:hover {
+            background: #000000;
+            color: #FFFFFF;
+        }
+
+        /* --- HEADERS --- */
+        section { margin-bottom: 100px; }
+        
+        .section-header {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #FFFFFF;
+            font-weight: 800;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #FFFFFF;
+            padding-bottom: 15px;
+            display: block;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        /* --- PROJECT ROW --- */
+        .project-row { margin-bottom: 60px; }
+
+        .project-header-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding-left: 20px;
+            border-left: 4px solid var(--project-color);
+        }
+
+        .project-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #FFF;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            line-height: 1;
+        }
+
+        .project-role {
+            font-size: 0.85rem;
+            color: var(--project-color);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        /* --- THE ULTIMATE CLICKABLE BUTTON --- */
+        .btn-archive {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 32px;
+            background-color: #FFFFFF;
+            color: #000000;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            border: 2px solid #FFFFFF;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-archive span {
+            display: inline-block;
+            transition: transform 0.4s ease;
+            font-weight: 900;
+            font-size: 1.1em;
+        }
+
+        .btn-archive:hover {
+            background-color: #000000; 
+            color: #FFFFFF; 
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px) scale(1.02);
+            border-color: #FFFFFF;
+        }
+
+        .btn-archive:hover span {
+            transform: translate(4px, -4px);
+        }
+
+        /* SLIDER */
+        .slider-strip {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            width: 100%; /* Force width to respect parent */
+        }
+
+        .slider-strip::-webkit-scrollbar { height: 4px; }
+        .slider-strip::-webkit-scrollbar-thumb { background: #333; }
+        .slider-strip::-webkit-scrollbar-track { background: #000; }
+
+        .slide-item {
+            flex: 0 0 auto;
+            height: 280px; 
+            width: auto;   
+            position: relative;
+            scroll-snap-align: start;
+            border: 1px solid #1a1a1a;
+            overflow: hidden;
+        }
+
+        .slide-img {
+            height: 100%;
+            width: auto;
+            object-fit: cover;
+            /* FULL COLOR ENABLED */
+            filter: grayscale(0%);
+            transition: all 0.5s ease;
+            display: block;
+        }
+
+        .slide-item:hover .slide-img { transform: scale(1.02); }
+
+        .slide-num {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.7rem;
+            color: #FFF;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 8px;
+            font-family: monospace;
+            backdrop-filter: blur(4px);
+        }
+
+        /* --- CERTIFICATE GRID --- */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .cert-card {
+            background: #050505;
+            border: 1px solid #1a1a1a;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .cert-card:hover {
+            border-color: var(--cert-color);
+        }
+
+        .cert-img-wrapper {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid #1a1a1a;
+            position: relative;
+        }
+
+        .cert-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+            /* FULL COLOR ENABLED */
+            filter: grayscale(0%);
+            transition: transform 0.5s ease;
+        }
+
+        .cert-card:hover .cert-img {
+            transform: scale(1.02);
+        }
+
+        .cert-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #FFF;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .cert-sub {
+            font-size: 0.8rem;
+            color: var(--cert-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        /* --- CARDS (Activity) --- */
+        .card {
+            background: #000000;
+            border: 1px solid #1a1a1a;
+            border-left: 2px solid #FFFFFF;
+            padding: 40px;
+            margin-bottom: 20px;
+            border-radius: 0px;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover { border-color: #333; border-left-color: #FFFFFF; }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+        .card-title { font-size: 1.4rem; font-weight: 700; color: #FFFFFF; text-transform: uppercase; letter-spacing: -0.01em; }
+        .card-date { font-size: 0.75rem; color: #666; font-family: monospace; text-transform: uppercase; }
+        .highlight-text { color: #999; font-weight: 400; display: block; margin-bottom: 20px; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase; }
+        
+        /* DETAILED LIST (CLEAN) */
+        .detail-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .detail-list li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 10px;
+            color: #888;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .detail-list li::before {
+            content: "›";
+            position: absolute;
+            left: 0;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* SKILLS STYLING */
+        .skill-container { display: flex; flex-wrap: wrap; gap: 10px; }
+        .skill-tag {
+            background: #000000;
+            padding: 8px 16px;
+            border: 1px solid #333;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #FFF;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 0px;
+            transition: 0.2s;
+        }
+        .skill-tag:hover { border-color: #FFF; background: #FFFFFF; color: #000; }
+
+        /* --- CONTACT SECTION --- */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 80px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .info-group h4 {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 10px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            color: #FFF;
+            font-weight: 600;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 5px;
+            transition: color 0.2s;
+        }
+
+        .info-value:hover { color: #CCC; }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            color: #AAA;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #333;
+            padding: 16px 20px;
+            color: #FFF;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #FFF;
+            background: #151515;
+        }
+
+        .form-input::placeholder { color: #555; }
+
+        /* --- MOBILE (UPDATED for FIXED SIDEBAR) --- */
+        @media (max-width: 900px) {
+            .page-wrapper { flex-direction: column; }
+            
+            .sidebar { 
+                width: 100%; 
+                height: auto; 
+                position: relative; /* Reset fixed to relative for mobile */
+                padding: 20px; 
+                border-bottom: 1px solid #333; 
+                border-right: none; 
+            }
+            
+            .nav-links { flex-direction: row; overflow-x: auto; padding-bottom: 10px; }
+            .nav-item a { white-space: nowrap; }
+            
+            .main-content { 
+                margin-left: 0; /* Reset margin on mobile */
+                padding: 40px 20px; 
+                width: 100vw; 
+                overflow-x: hidden;
+            }
+
+            .hero-section { 
+                grid-template-columns: 1fr; 
+                gap: 40px; 
+                min-height: auto;
+                padding-bottom: 60px;
+            }
+
+            .hero-skills { border-left: none; padding-left: 0; border-top: 1px solid #1a1a1a; padding-top: 30px; }
+            h1 { font-size: 3rem; }
+            .slide-item { height: 200px; } 
+            .project-header-block { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .cert-grid { grid-template-columns: 1fr; }
+            .contact-layout { grid-template-columns: 1fr; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        
+        <nav class="sidebar">
+            <div>
+                <div class="logo">AN.</div>
+                <ul class="nav-links">
+                    <li class="nav-item"><a href="#home" class="active">Home</a></li>
+                    <li class="nav-item"><a href="#gallery">Project Gallery</a></li>
+                    <li class="nav-item"><a href="#certs">Certificates</a></li>
+                    <li class="nav-item"><a href="#activity">Activity & Experience</a></li>
+                    <li class="nav-item"><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            
+            <section id="home" class="hero-section">
+                <div class="hero-text">
+                    <h1>Apiwich<br>Navakhun</h1>
+                    <p class="hero-desc">
+                        Computer Engineering Student @ Chulalongkorn University.<br>
+                        Specializing in Technical Logic & Business Strategy.
+                    </p>
+                    <div class="btn-group">
+                        <a href="https://drive.google.com/file/d/1-JaBBMg6yuzZGvlvmFXVBxGfH2OpRVAo/view?usp=sharing" target="_blank" class="btn btn-primary">Download Resume</a>
+                    </div>
+                </div>
+
+                <div class="hero-skills">
+                    <span class="hero-skills-title">Core Competencies</span>
+                    <div class="skill-container">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Algorithms</span>
+                        <span class="skill-tag">C++</span>
+                        <span class="skill-tag">Figma</span>
+                        <span class="skill-tag">Data Structures</span>
+                        <span class="skill-tag">Market Analysis</span>
+                        <span class="skill-tag">Strategic Planning</span>
+                        <span class="skill-tag">Financial Modeling</span>
+                        <span class="skill-tag">Pitch Strategy</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="gallery">
+                <span class="section-header">Project Gallery</span>
+                
+                <div class="project-row" style="--project-color: #FACC15;">
+                    <div class="project-header-block">
+                        <div>
+                            <div class="project-title">The Challenger 2025 (Semifinal round)</div>
+                            <div class="project-role">Business Case Competition</div>
+                        </div>
+                        <a href="https://drive.google.com/file/d/1dkmendk2frBJ73P5KSvEJDBv8tIAdzA5/view?usp=sharing" target="_blank" class="btn-archive">View Archive <span>↗</span></a>
+                    </div>
+                    <div class="slider-strip">
+                        <div class="slide-item"><img src="./images/tubc_semi/1.jpg" class="slide-img"><div class="slide-num">01</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/2.jpg" class="slide-img"><div class="slide-num">02</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/3.jpg" class="slide-img"><div class="slide-num">03</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/4.jpg" class="slide-img"><div class="slide-num">04</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/5.jpg" class="slide-img"><div class="slide-num">05</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/6.jpg" class="slide-img"><div class="slide-num">06</div></div>
+                        <div class="slide-item"><img src="./images/tubc_semi/7.jpg" class="slide-img"><div class="slide-num">07</div></div>
+                    </div>
+                </div>
+
+                <div class="project-row" style="--project-color: #FB923C;">
+                    <div class="project-header-block">
+                        <div>
+                            <div class="project-title">The Challenger 2025 (Qualifying round)</div>
+                            <div class="project-role">Business Case Competition</div>
+                        </div>
+                        <a href="https://drive.google.com/file/d/14Q1EphvCC8xaaFF1B-3WY6KXC9hWrpSR/view?usp=sharing" target="_blank" class="btn-archive">View Archive <span>↗</span></a>
+                    </div>
+                    <div class="slider-strip">
+                        <div class="slide-item"><img src="./images/tubc_quali/1.jpg" class="slide-img"><div class="slide-num">01</div></div>
+                        <div class="slide-item"><img src="./images/tubc_quali/2.jpg" class="slide-img"><div class="slide-num">02</div></div>
+                        <div class="slide-item"><img src="./images/tubc_quali/3.jpg" class="slide-img"><div class="slide-num">03</div></div>
+                        <div class="slide-item"><img src="./images/tubc_quali/4.jpg" class="slide-img"><div class="slide-num">04</div></div>
+                        <div class="slide-item"><img src="./images/tubc_quali/5.jpg" class="slide-img"><div class="slide-num">05</div></div>
+                    </div>
+                </div>
+
+                <div class="project-row" style="--project-color: #F472B6;">
+                    <div class="project-header-block">
+                        <div>
+                            <div class="project-title">CU Formula Club</div>
+                            <div class="project-role">Business Case Presentation</div>
+                        </div>
+                        <a href="https://drive.google.com/file/d/1pHJ5Yul3DelgHlRBIbhB4k_kqF2-OWrV/view?usp=sharing" target="_blank" class="btn-archive">View Archive <span>↗</span></a>
+                    </div>
+                    <div class="slider-strip">
+                        <div class="slide-item"><img src="./images/rapid/1.jpg" class="slide-img"><div class="slide-num">01</div></div>
+                        <div class="slide-item"><img src="./images/rapid/2.jpg" class="slide-img"><div class="slide-num">02</div></div>
+                        <div class="slide-item"><img src="./images/rapid/3.jpg" class="slide-img"><div class="slide-num">03</div></div>
+                    </div>
+                </div>
+
+                <div class="project-row" style="--project-color: #A855F7;">
+                    <div class="project-header-block">
+                        <div>
+                            <div class="project-title">Onchain Bootcamp</div>
+                            <div class="project-role">Web3 / Blockchain</div>
+                        </div>
+                        <a href="https://drive.google.com/file/d/1oaySOZMX_negNZpIkMz-WFl4VWw5KzYX/view?usp=sharing" target="_blank" class="btn-archive">View Archive <span>↗</span></a>
+                    </div>
+                    <div class="slider-strip">
+                        <div class="slide-item"><img src="images/onchain/1.jpg" class="slide-img"><div class="slide-num">01</div></div>
+                        <div class="slide-item"><img src="images/onchain/2.jpg" class="slide-img"><div class="slide-num">02</div></div>
+                        <div class="slide-item"><img src="images/onchain/3.jpg" class="slide-img"><div class="slide-num">03</div></div>
+                        <div class="slide-item"><img src="images/onchain/4.jpg" class="slide-img"><div class="slide-num">04</div></div>
+                        <div class="slide-item"><img src="images/onchain/5.jpg" class="slide-img"><div class="slide-num">05</div></div>
+                        <div class="slide-item"><img src="images/onchain/6.jpg" class="slide-img"><div class="slide-num">06</div></div>
+                    </div>
+                </div>
+
+                <div class="project-row" style="--project-color: #F87171;">
+                    <div class="project-header-block">
+                        <div>
+                            <div class="project-title">AI Fortuneteller</div>
+                            <div class="project-role">web Development</div>
+                        </div>
+                        <a href="https://youtu.be/t29KnYaEpDU?si=Bo8GKV8_Acy7iqzb" target="_blank" class="btn-archive">View Archive <span>↗</span></a>
+                    </div>
+                    <div class="slider-strip">
+                        <div class="slide-item"><img src="images/introCEDT/1.jpg" class="slide-img"><div class="slide-num">01</div></div>
+                        <div class="slide-item"><img src="images/introCEDT/2.jpg" class="slide-img"><div class="slide-num">02</div></div>
+                        <div class="slide-item"><img src="images/introCEDT/3.jpg" class="slide-img"><div class="slide-num">03</div></div>
+                        <div class="slide-item"><img src="images/introCEDT/4.jpg" class="slide-img"><div class="slide-num">04</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="certs">
+                <span class="section-header">Certificates & Awards</span>
+                <div class="cert-grid">
+                    <div class="cert-card" style="--cert-color: #EAB308;">
+                        <div class="cert-img-wrapper">
+                            <img src="./certificates/tubc.JPG" class="cert-img" alt="TUBC Cert">
+                        </div>
+                        <div class="cert-title">The Challenger 2025</div>
+                        <div class="cert-sub">Business case competition National Semifinalist</div>
+                    </div>
+                    <div class="cert-card" style="--cert-color: #F43F5E;">
+                        <div class="cert-img-wrapper">
+                            <img src="./certificates/i2.jpg" class="cert-img" alt="iSquare Cert">
+                        </div>
+                        <div class="cert-title">iSquare Hackathon 2025</div>
+                        <div class="cert-sub">Data Science Hackathon</div>
+                    </div>
+                    <div class="cert-card" style="--cert-color: #F97316;">
+                        <div class="cert-img-wrapper">
+                            <img src="./certificates/unihack.jpg" class="cert-img" alt="Unihack Cert">
+                        </div>
+                        <div class="cert-title">Unihack Competition 2025</div>
+                        <div class="cert-sub">StartUp Competition</div>
+                    </div>
+                    <div class="cert-card" style="--cert-color: #6366F1;">
+                        <div class="cert-img-wrapper">
+                            <img src="./certificates/ocbootcamp.jpg" class="cert-img" alt="Onchain Cert">
+                        </div>
+                        <div class="cert-title">Onchain Bootcamp</div>
+                        <div class="cert-sub">Blockchain & Web3</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="activity">
+                <span class="section-header">Activity & Experience</span>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Onchain Bootcamp by CUBS</span>
+                        <span class="card-date">June 2025</span>
+                    </div>
+                    <span class="highlight-text">Bootcamp Participant</span>
+                    <ul class="detail-list">
+                        <li>Participated in an immersive camp exploring Blockchain and FinTech ecosystems.</li>
+                        <li>Culminated in a hands-on project development phase.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">CEDT Hackathon 2025 Staff</span>
+                        <span class="card-date">Oct 2025</span>
+                    </div>
+                    <span class="highlight-text">Event Staff</span>
+                    <ul class="detail-list">
+                        <li>Served as event staff for the Chulalongkorn Computer Engineering Hackathon.</li>
+                        <li>Facilitated a startup competition focused on sustainable climate solutions.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">FEST by FE Camp 19 Staff</span>
+                        <span class="card-date">Oct 2025</span>
+                    </div>
+                    <span class="highlight-text">Event Organizer Staff</span>
+                    <ul class="detail-list">
+                        <li>Organized and managed the mock university entrance examination operations for the Faculty of Engineering.</li>
+                        <li>Ensured smooth operations for prospective students.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">CU Formula Club</span>
+                        <span class="card-date">Oct 2025 - Present</span>
+                    </div>
+                    <span class="highlight-text">Business Team Member</span>
+                    <ul class="detail-list">
+                        <li>Selected as one of only 4 new members to represent Chulalongkorn University on the official business strategy team.</li>
+                        <li>Designed the team's comprehensive revenue model, outlining primary income streams and a detailed pricing strategy.</li>
+                        <li>Co-developed the core business model and value proposition for the team's official presentation at the TSAE Auto Challenge.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Larngear Camp 25</span>
+                        <span class="card-date">Aug 2025 - Present</span>
+                    </div>
+                    <span class="highlight-text">Strategic Planning Team Lead</span>
+                    <ul class="detail-list">
+                        <li>Directed a team of 6 during the camp's Interview Day, successfully managing all on-site logistics.</li>
+                        <li>Led the strategic planning meeting for the main camp by directing the agenda and serving as the primary liaison.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">The Challenger 2025</span>
+                        <span class="card-date">Aug 2025</span>
+                    </div>
+                    <span class="highlight-text">Top 20 Semifinalist (National)</span>
+                    <ul class="detail-list">
+                        <li>Achieved Top 20 Semifinalist status (top 7%) out of 300+ competing teams in a national business case competition.</li>
+                        <li>Developed the team's comprehensive financial model, including cost analysis and revenue projections.</li>
+                        <li>Designed the complete user experience (UX/UI) and in-game economy logic for a new gamification feature.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">AI Fortuneteller Chatbot</span>
+                        <span class="card-date">Sep 2025</span>
+                    </div>
+                    <span class="highlight-text">Frontend Developer</span>
+                    <ul class="detail-list">
+                        <li>Designed and built the complete user interface (UI) for an AI-powered fortuneteller chatbot from scratch.</li>
+                        <li>Engineered the client-side JavaScript logic to manage chat state, handle user input, and make asynchronous API calls to the Typhoon (SCB LLM) backend.</li>
+                        <li>Collaborated in a cross-functional team to build a full-stack application.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="contact">
+                <span class="section-header">Get in Touch</span>
+                
+                <div class="contact-layout">
+                    <div class="contact-info">
+                        <div class="info-group">
+                            <h4>Email</h4>
+                            <a href="mailto:apiwichnavakhun@gmail.com" class="info-value">apiwichnavakhun@gmail.com</a>
+                        </div>
+                        <div class="info-group">
+                            <h4>Phone</h4>
+                            <a href="tel:+66638645672" class="info-value">+66 63-864-5672</a>
+                        </div>
+                        <div class="info-group">
+                            <h4>Line ID</h4>
+                            <span class="info-value">iceng_123</span>
+                        </div>
+                    </div>
+
+                    <form class="contact-form" action="mailto:apiwichnavakhun@gmail.com" method="post" enctype="text/plain">
+                        <div>
+                            <label class="form-label">NAME</label>
+                            <input type="text" name="name" class="form-input" placeholder="Enter your name" required>
+                        </div>
+                        <div>
+                            <label class="form-label">EMAIL</label>
+                            <input type="email" name="email" class="form-input" placeholder="Enter your email" required>
+                        </div>
+                        <div>
+                            <label class="form-label">MESSAGE</label>
+                            <input type="text" name="message" class="form-input" placeholder="What's on your mind?" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 10px; width: 100%; border: none;">Send Message</button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-item a');
+
+            function highlightNav() {
+                let current = '';
+                const scrollPosition = window.scrollY + 150; 
+
+                // Standard Section Tracking
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                // Force "Contact" active if at very bottom
+                if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 20) {
+                    current = 'contact';
+                }
+
+                // Force "Home" active if at very top
+                if (window.scrollY < 100) {
+                    current = 'home';
+                }
+
+                navLinks.forEach(a => {
+                    a.classList.remove('active');
+                    // EXACT MATCH logic
+                    if (a.getAttribute('href') === '#' + current) {
+                        a.classList.add('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', highlightNav);
+            highlightNav(); 
+        });
+    </script>
+</body>
+</html>
